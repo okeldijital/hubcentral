@@ -137,6 +137,80 @@ describe("TCF detection", () => {
     });
   });
 
+  it("treats a Google message parked before detection as the TCF prompt", async () => {
+    const proceed = vi.fn();
+    window.__hcConsent = { decision: null, pendingMessage: { proceed } };
+    window.googlefc = {
+      callbackQueue: [],
+      controlledMessagingFunction(message) {
+        const state = window.__hcConsent!;
+        if (state.decision === "tcf") message.proceed(true);
+        else if (state.decision === "custom") message.proceed(false);
+        else state.pendingMessage = message;
+      },
+    };
+    window.__hcCommitConsentPath = (decision) => {
+      const state = window.__hcConsent!;
+      state.decision = decision;
+      state.pendingMessage?.proceed(decision === "tcf");
+      state.pendingMessage = null;
+    };
+    window.__tcfapi = (command, _version, callback) => {
+      if (command === "addEventListener" || command === "getTCData" || command === "ping") {
+        callback({ gdprApplies: true, eventStatus: "tcloaded", tcString: "" }, true);
+      }
+    };
+
+    await expect(detectTcfRegion(500)).resolves.toEqual({
+      status: "applies",
+      reason: "message",
+      tcData: null,
+    });
+    commitConsentPath("tcf");
+    expect(proceed).toHaveBeenCalledWith(true);
+    expect(window.__hcConsent?.decision).toBe("tcf");
+  });
+
+  it("treats a queued googlefc message as the TCF prompt", async () => {
+    const proceed = vi.fn();
+    window.__hcConsent = { decision: null, pendingMessage: null };
+    window.googlefc = { callbackQueue: [{ proceed }] };
+    window.__hcCommitConsentPath = (decision) => {
+      const state = window.__hcConsent!;
+      state.decision = decision;
+      state.pendingMessage?.proceed(decision === "tcf");
+      state.pendingMessage = null;
+    };
+    window.__tcfapi = (command, _version, callback) => {
+      if (command === "addEventListener" || command === "getTCData" || command === "ping") {
+        callback({ gdprApplies: true, eventStatus: "tcloaded", tcString: "" }, true);
+      }
+    };
+
+    await expect(detectTcfRegion(500)).resolves.toMatchObject({
+      status: "applies",
+      reason: "message",
+    });
+    commitConsentPath("tcf");
+    expect(proceed).toHaveBeenCalledWith(true);
+  });
+
+  it("reads a visible CMP from ping when the TC string is still empty", async () => {
+    window.__tcfapi = (command, _version, callback) => {
+      if (command === "ping") {
+        callback({ gdprApplies: true, displayStatus: "visible", cmpStatus: "loaded" }, true);
+        return;
+      }
+      if (command === "addEventListener" || command === "getTCData") {
+        callback({ gdprApplies: true, eventStatus: "tcloaded", tcString: "" }, true);
+      }
+    };
+    await expect(detectTcfRegion(500)).resolves.toMatchObject({
+      status: "applies",
+      reason: "message",
+    });
+  });
+
   it("shows the fail-safe when gdprApplies is true but no string or message arrives", async () => {
     window.__tcfapi = (command, _version, callback) => {
       if (command === "addEventListener" || command === "getTCData") {
@@ -268,6 +342,28 @@ describe("tag loading", () => {
 
   it("does not load tags for an unprompted gdprApplies signal", () => {
     const choice = choiceFromTcf({ gdprApplies: true, eventStatus: "tcloaded", tcString: "" });
+    expect(choice).toEqual({ analytics: false, advertising: false });
+    applyConsentChoice(choice);
+    const srcs = scriptSrcs().join(" ");
+    expect(srcs).not.toContain(GA_HOST);
+    expect(srcs).not.toContain(ADS_HOST);
+  });
+
+  it("never loads AdSense on the v1.1 path when gdprApplies is true", () => {
+    applyConsentChoice({ analytics: true, advertising: true }, { gdprApplies: true });
+    const srcs = scriptSrcs();
+    expect(srcs).toContain(GA_SCRIPT_URL);
+    expect(srcs.join(" ")).not.toContain(ADS_HOST);
+    expect(JSON.stringify(window.dataLayer)).toContain('"ad_storage":"denied"');
+  });
+
+  it("does not load GA4 when analytics purposes are granted but vendor 755 is refused", () => {
+    const choice = choiceFromTcf(
+      grantedTcf({
+        purpose: { consents: { "1": true, "8": true } },
+        vendor: { consents: { "755": false } },
+      })
+    );
     expect(choice).toEqual({ analytics: false, advertising: false });
     applyConsentChoice(choice);
     const srcs = scriptSrcs().join(" ");

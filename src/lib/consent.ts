@@ -17,13 +17,23 @@
  * - `gdprApplies` false: "does-not-apply". v1.1 banner.
  * - `gdprApplies` true and, inside the same 1500ms, either a consent string
  *   (`tcString` with `eventStatus` `tcloaded` or `useractioncomplete`) or a
- *   message display (`eventStatus` `cmpuishown`, or Google calling
- *   `googlefc.controlledMessagingFunction`): "applies". Google's message is
- *   the prompt, or the existing string is the choice. Our banner stays hidden.
+ *   message display (`eventStatus` `cmpuishown`, `ping` `displayStatus`
+ *   `visible`, or Google calling `googlefc.controlledMessagingFunction`):
+ *   "applies". Google's message is the prompt, or the existing string is the
+ *   choice. Our banner stays hidden.
  * - `gdprApplies` true and neither of those signals inside 1500ms:
  *   "unprompted". v1.1 banner, both categories denied. This is the fail-safe
  *   for a CMP that knows the region but never shows a message and never
  *   returns a string (for example before the AdSense message is published).
+ *   AdSense is not loaded on this path, including if the visitor clicks
+ *   "Accept advertising". A TCF region must not get ads without a TCF string.
+ *
+ * Detection reads the current state when it starts, not only later events.
+ * `addEventListener` is called for its immediate callback, plus `getTCData`
+ * and `ping`. A Google message that already fired is the bootstrap's
+ * `pendingMessage`, or a `{ proceed }` object still in `googlefc.callbackQueue`.
+ * Either one is the TCF prompt. That closes the race where the CMP calls
+ * `controlledMessagingFunction` before React hydrates.
  *
  * Exactly one prompt. The first decision sticks:
  * - `googlefc.controlledMessagingFunction` is installed before the CMP script.
@@ -109,6 +119,8 @@ export interface TcfTcData {
   cmpStatus?: string;
   tcString?: string;
   listenerId?: number;
+  /** IAB ping field. "visible" means Google's message is already on screen. */
+  displayStatus?: string;
   purpose?: { consents?: Record<string, boolean> };
   vendor?: { consents?: Record<string, boolean> };
 }
@@ -325,11 +337,24 @@ export function loadAdSense(): boolean {
  * category deletes that category's first-party cookies and does not insert
  * its script. Accepting one category does not grant the other.
  */
-export function applyConsentChoice(choice: ConsentChoice): void {
-  updateConsentMode(choice);
-  if (choice.analytics) loadGoogleAnalytics();
+export interface ConsentApplyOptions {
+  /**
+   * The CMP reported `gdprApplies: true` and the visitor is on the v1.1
+   * banner (the unprompted fail-safe). AdSense must not load, even if the
+   * visitor accepts advertising, because there is no TCF string.
+   */
+  gdprApplies?: boolean;
+}
+
+export function applyConsentChoice(choice: ConsentChoice, options: ConsentApplyOptions = {}): void {
+  const effective: ConsentChoice = {
+    analytics: choice.analytics,
+    advertising: options.gdprApplies ? false : choice.advertising,
+  };
+  updateConsentMode(effective);
+  if (effective.analytics) loadGoogleAnalytics();
   else deleteCookiesByPrefix(ANALYTICS_COOKIE_PREFIXES);
-  if (choice.advertising) loadAdSense();
+  if (effective.advertising) loadAdSense();
   else deleteCookiesByPrefix(ADVERTISING_COOKIE_PREFIXES);
 }
 
@@ -348,10 +373,30 @@ export type TcfEventClass = "message" | "choice" | "outside" | "waiting";
 export function classifyTcfEvent(tcData: TcfTcData | null, success: boolean): TcfEventClass {
   if (!success || !tcData || typeof tcData.gdprApplies !== "boolean") return "waiting";
   if (!tcData.gdprApplies) return "outside";
-  if (tcData.eventStatus === "cmpuishown") return "message";
+  if (tcData.eventStatus === "cmpuishown" || tcData.displayStatus === "visible") return "message";
   const tcString = typeof tcData.tcString === "string" ? tcData.tcString.trim() : "";
   if (TCF_READY.has(tcData.eventStatus ?? "") && tcString.length > 0) return "choice";
   return "waiting";
+}
+
+/**
+ * A Google message that fired before detection is either parked on the
+ * bootstrap gate or still sitting in `googlefc.callbackQueue`. Move a queued
+ * message onto the gate so a later `commitConsentPath("tcf")` can proceed it.
+ */
+function adoptAlreadyFiredGoogleMessage(): boolean {
+  window.__hcConsent = window.__hcConsent || { decision: null, pendingMessage: null };
+  if (window.__hcConsent.pendingMessage) return true;
+  const queue = window.googlefc?.callbackQueue;
+  if (!Array.isArray(queue)) return false;
+  const index = queue.findIndex(
+    (entry) =>
+      !!entry && typeof entry === "object" && typeof (entry as GoogleFcMessage).proceed === "function"
+  );
+  if (index < 0) return false;
+  const [message] = queue.splice(index, 1) as GoogleFcMessage[];
+  window.__hcConsent.pendingMessage = message;
+  return true;
 }
 
 function watchGoogleMessage(onReady: () => void): () => void {
@@ -390,7 +435,8 @@ function purposeGranted(tcData: TcfTcData, id: number): boolean {
  * not define analytics_storage. We grant a category only when every signal it
  * needs is an explicit consent:
  *
- * - analytics: purpose 1 (store/access) and purpose 8 (measure content)
+ * - analytics: Google vendor 755, purpose 1 (store/access) and purpose 8
+ *   (measure content). Analytics is Google, so a refused vendor 755 blocks it.
  * - advertising: Google vendor 755, purpose 1, purposes 3 and 4 (personalised
  *   ads), and purpose 7 (measure ads, required before ad_user_data can be
  *   granted). Personalised ads are what v1.1 "Accept advertising" allows.
@@ -404,7 +450,7 @@ export function choiceFromTcf(tcData: TcfTcData): ConsentChoice {
     return { analytics: false, advertising: false };
   }
   const google = tcData.vendor?.consents?.[GOOGLE_VENDOR_ID] === true;
-  const analytics = purposeGranted(tcData, 1) && purposeGranted(tcData, 8);
+  const analytics = google && purposeGranted(tcData, 1) && purposeGranted(tcData, 8);
   const advertising =
     google &&
     purposeGranted(tcData, 1) &&
@@ -457,18 +503,35 @@ export function detectTcfRegion(timeoutMs = TCF_DETECT_TIMEOUT_MS): Promise<TcfS
       finish({ status: "applies", reason: kind, tcData });
     };
 
+    const readPing = (ping: TcfTcData | null, success?: boolean) => {
+      if (settled || success === false || !ping) return;
+      consider(ping, true);
+    };
+
     const listen = (api: TcfApi) => {
+      // addEventListener invokes its callback immediately with the current TC
+      // data, so a signal that arrived before this call is not missed.
       try {
         api("addEventListener", 2, consider);
       } catch {
-        // getTCData below is the second chance.
+        // getTCData and ping below are the other reads of current state.
       }
       try {
         api("getTCData", 2, consider);
       } catch {
-        // Timeout or missing covers a broken stub.
+        // Ping and the timeout cover a broken getTCData.
+      }
+      try {
+        api("ping", 2, readPing);
+      } catch {
+        // Timeout or missing covers a CMP with no ping.
       }
     };
+
+    if (adoptAlreadyFiredGoogleMessage()) {
+      finish({ status: "applies", reason: "message", tcData: null });
+      return;
+    }
 
     restoreMessaging = watchGoogleMessage(() => {
       finish({ status: "applies", reason: "message", tcData: null });

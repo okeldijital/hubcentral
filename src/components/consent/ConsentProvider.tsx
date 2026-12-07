@@ -52,11 +52,15 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
   const [banner, setBanner] = useState<"bar" | "manage" | null>(null);
   const pathRef = useRef<ConsentPath>("pending");
   const queuedOpen = useRef(false);
+  const gdprAppliesRef = useRef(false);
 
   const applyCustom = useCallback((next: ConsentChoice) => {
-    writeConsent(next);
-    applyConsentChoice(next);
-    setChoice(next);
+    const safe: ConsentChoice = gdprAppliesRef.current
+      ? { analytics: next.analytics, advertising: false }
+      : next;
+    writeConsent(safe);
+    applyConsentChoice(safe, { gdprApplies: gdprAppliesRef.current });
+    setChoice(safe);
     setBanner(null);
   }, []);
 
@@ -103,13 +107,16 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
 
       // does-not-apply, timeout, missing, and unprompted (gdprApplies true
       // with no tcString and no Google message inside the timeout).
+      const gdprApplies = signal.status === "unprompted";
+      gdprAppliesRef.current = gdprApplies;
       pathRef.current = "custom";
       setPath("custom");
       commitConsentPath("custom");
       const stored = readConsent();
       if (stored) {
-        applyConsentChoice(stored);
-        setChoice(stored);
+        const safe = gdprApplies ? { analytics: stored.analytics, advertising: false } : stored;
+        applyConsentChoice(safe, { gdprApplies });
+        setChoice(safe);
         setBanner(queuedOpen.current ? "manage" : null);
       } else {
         setChoice(denied);
