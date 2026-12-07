@@ -83,6 +83,11 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
         setPath("tcf");
         commitConsentPath("tcf");
         setBanner(null);
+        if (signal.reason === "choice" && signal.tcData) {
+          const next = choiceFromTcf(signal.tcData);
+          applyConsentChoice(next);
+          setChoice(next);
+        }
         setReady(true);
         unsubscribe = subscribeTcfConsent((tcData) => {
           const next = choiceFromTcf(tcData);
@@ -96,6 +101,8 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      // does-not-apply, timeout, missing, and unprompted (gdprApplies true
+      // with no tcString and no Google message inside the timeout).
       pathRef.current = "custom";
       setPath("custom");
       commitConsentPath("custom");

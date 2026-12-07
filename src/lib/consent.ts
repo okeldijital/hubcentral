@@ -4,21 +4,38 @@
  * Region detection uses the IAB TCF `__tcfapi` that Google's Privacy & messaging
  * CMP (Funding Choices) installs. It is not an IP lookup in this app.
  *
- * Timeout: 1500ms (`TCF_DETECT_TIMEOUT_MS`).
- * Google's own tag integration waits 500ms for a CMP, then keeps the default
- * consent state. 1500ms is three times that, long enough for a slow
- * `fundingchoicesmessages.google.com` response to win, and short enough that a
- * visitor outside the TCF signal is not left without a prompt. If `__tcfapi`
- * never appears, the result is "missing". If it appears but never reports a
- * boolean `gdprApplies`, the result is "timeout". Both show the v1.1 banner
- * with analytics and advertising denied.
+ * Timeout: 1500ms (`TCF_DETECT_TIMEOUT_MS`), measured from the start of
+ * detection. Google's own tag integration waits 500ms for a CMP, then keeps
+ * the default consent state. 1500ms is three times that, long enough for a
+ * slow `fundingchoicesmessages.google.com` response to win, and short enough
+ * that a visitor is not left without a prompt.
  *
- * Exactly one prompt: `googlefc.controlledMessagingFunction` is installed
- * before the CMP script. We call `message.proceed(true)` only when
- * `gdprApplies` is true, so Google's European regulations message is the
- * prompt. We call `message.proceed(false)` for false, timeout, or missing,
- * and show our banner instead. A late signal does not switch paths after the
- * decision, so the two UIs are not stacked.
+ * Outcomes:
+ * - `__tcfapi` never appears: "missing". v1.1 banner, both categories denied.
+ * - The API exists but never reports a boolean `gdprApplies`: "timeout".
+ *   v1.1 banner, both categories denied.
+ * - `gdprApplies` false: "does-not-apply". v1.1 banner.
+ * - `gdprApplies` true and, inside the same 1500ms, either a consent string
+ *   (`tcString` with `eventStatus` `tcloaded` or `useractioncomplete`) or a
+ *   message display (`eventStatus` `cmpuishown`, or Google calling
+ *   `googlefc.controlledMessagingFunction`): "applies". Google's message is
+ *   the prompt, or the existing string is the choice. Our banner stays hidden.
+ * - `gdprApplies` true and neither of those signals inside 1500ms:
+ *   "unprompted". v1.1 banner, both categories denied. This is the fail-safe
+ *   for a CMP that knows the region but never shows a message and never
+ *   returns a string (for example before the AdSense message is published).
+ *
+ * Exactly one prompt. The first decision sticks:
+ * - `googlefc.controlledMessagingFunction` is installed before the CMP script.
+ *   `message.proceed(true)` runs only when the decision is "applies", so
+ *   Google's message is the only prompt.
+ * - "unprompted", "timeout", "missing", and "does-not-apply" commit the custom
+ *   path and call `message.proceed(false)`.
+ * - If Google calls `controlledMessagingFunction` after that commit, the
+ *   bootstrap calls `proceed(false)` and does not render Google's message.
+ *   The v1.1 banner stays up and remains the only prompt. A late `tcString`
+ *   is not subscribed on this path, so it cannot load GA4 or AdSense. The
+ *   visitor's banner choice is the only grant.
  *
  * What may load before a grant, and why:
  * - An inline bootstrap (no `src`) sets Consent Mode v2 defaults to denied,
@@ -80,15 +97,17 @@ export interface ConsentRecord extends ConsentChoice {
 }
 
 export type TcfSignal =
-  | { status: "applies" }
+  | { status: "applies"; reason: "message" | "choice"; tcData: TcfTcData | null }
   | { status: "does-not-apply" }
   | { status: "timeout" }
-  | { status: "missing" };
+  | { status: "missing" }
+  | { status: "unprompted" };
 
 export interface TcfTcData {
   gdprApplies?: boolean;
   eventStatus?: string;
   cmpStatus?: string;
+  tcString?: string;
   listenerId?: number;
   purpose?: { consents?: Record<string, boolean> };
   vendor?: { consents?: Record<string, boolean> };
@@ -230,9 +249,12 @@ function cookieNames(): string[] {
 }
 
 function expireCookie(name: string): void {
+  // Max-Age=0 is "now", and a cookie expiring in the current millisecond is
+  // still visible. Max-Age=-1 is already in the past. Browsers expire either.
   const host = window.location.hostname;
-  const base = `${name}=; Max-Age=0; path=/`;
+  const base = `${name}=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=-1; path=/`;
   document.cookie = base;
+  if (!host) return;
   document.cookie = `${base}; domain=${host}`;
   const parts = host.split(".");
   if (parts.length >= 2) {
@@ -313,6 +335,48 @@ export function applyConsentChoice(choice: ConsentChoice): void {
 
 const TCF_READY = new Set(["tcloaded", "useractioncomplete"]);
 
+export type TcfEventClass = "message" | "choice" | "outside" | "waiting";
+
+/**
+ * Classify one TCF callback.
+ *
+ * `gdprApplies: true` by itself is "waiting". A prompt exists only when the
+ * CMP shows its UI (`cmpuishown`) or returns a non-empty `tcString` together
+ * with `tcloaded` / `useractioncomplete`. Anything else keeps waiting until
+ * the detection timeout, which then becomes "unprompted".
+ */
+export function classifyTcfEvent(tcData: TcfTcData | null, success: boolean): TcfEventClass {
+  if (!success || !tcData || typeof tcData.gdprApplies !== "boolean") return "waiting";
+  if (!tcData.gdprApplies) return "outside";
+  if (tcData.eventStatus === "cmpuishown") return "message";
+  const tcString = typeof tcData.tcString === "string" ? tcData.tcString.trim() : "";
+  if (TCF_READY.has(tcData.eventStatus ?? "") && tcString.length > 0) return "choice";
+  return "waiting";
+}
+
+function watchGoogleMessage(onReady: () => void): () => void {
+  const googlefc = (window.googlefc = window.googlefc || {});
+  const previous = googlefc.controlledMessagingFunction;
+  const wrapped = (message: GoogleFcMessage) => {
+    if (typeof previous === "function") {
+      previous(message);
+    } else {
+      window.__hcConsent = window.__hcConsent || { decision: null, pendingMessage: null };
+      const state = window.__hcConsent;
+      if (state.decision === "tcf") message.proceed(true);
+      else if (state.decision === "custom") message.proceed(false);
+      else state.pendingMessage = message;
+    }
+    onReady();
+  };
+  googlefc.controlledMessagingFunction = wrapped;
+  return () => {
+    if (window.googlefc?.controlledMessagingFunction === wrapped) {
+      window.googlefc.controlledMessagingFunction = previous;
+    }
+  };
+}
+
 function purposeGranted(tcData: TcfTcData, id: number): boolean {
   return tcData.purpose?.consents?.[String(id)] === true;
 }
@@ -360,33 +424,61 @@ export function detectTcfRegion(timeoutMs = TCF_DETECT_TIMEOUT_MS): Promise<TcfS
     let settled = false;
     let poll = 0;
     let timer = 0;
+    let listenerId: number | undefined;
+    let sawGdprApplies = false;
+    let restoreMessaging = () => {};
+
     const finish = (signal: TcfSignal) => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
       window.clearInterval(poll);
+      restoreMessaging();
+      if (listenerId != null && typeof window.__tcfapi === "function") {
+        try {
+          window.__tcfapi("removeEventListener", 2, () => {}, listenerId);
+        } catch {
+          // The CMP went away. The decision already stuck.
+        }
+      }
       resolve(signal);
     };
 
-    const handle = (tcData: TcfTcData | null, success: boolean) => {
-      if (!success || !tcData || typeof tcData.gdprApplies !== "boolean") return;
-      finish(tcData.gdprApplies ? { status: "applies" } : { status: "does-not-apply" });
+    const consider = (tcData: TcfTcData | null, success: boolean) => {
+      if (settled) return;
+      if (tcData && typeof tcData.listenerId === "number") listenerId = tcData.listenerId;
+      if (success && tcData?.gdprApplies === true) sawGdprApplies = true;
+      const kind = classifyTcfEvent(tcData, success);
+      if (kind === "waiting") return;
+      if (kind === "outside") {
+        finish({ status: "does-not-apply" });
+        return;
+      }
+      finish({ status: "applies", reason: kind, tcData });
     };
 
     const listen = (api: TcfApi) => {
       try {
-        api("addEventListener", 2, handle);
+        api("addEventListener", 2, consider);
       } catch {
         // getTCData below is the second chance.
       }
       try {
-        api("getTCData", 2, handle);
+        api("getTCData", 2, consider);
       } catch {
         // Timeout or missing covers a broken stub.
       }
     };
 
+    restoreMessaging = watchGoogleMessage(() => {
+      finish({ status: "applies", reason: "message", tcData: null });
+    });
+
     timer = window.setTimeout(() => {
+      if (sawGdprApplies) {
+        finish({ status: "unprompted" });
+        return;
+      }
       finish(typeof window.__tcfapi === "function" ? { status: "timeout" } : { status: "missing" });
     }, timeoutMs);
 
