@@ -1,10 +1,32 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ADVERTISING_NOTICE, BANNER_BODY, type ConsentChoice } from "@/lib/consent";
+import {
+  ADVERTISING_NOTICE,
+  BANNER_BODY,
+  COOKIE_POLICY_URL,
+  FAILSAFE_BANNER_BODY,
+  PRIVACY_POLICY_URL,
+  type ConsentChoice,
+} from "@/lib/consent";
 
 const choiceButtonClass =
   "inline-flex min-h-11 w-full items-center justify-center rounded-lg border-2 border-[var(--text-primary)] bg-[var(--background)] px-3 py-2 text-center text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-2)]";
+
+const policyLinkClass = "font-semibold text-[var(--brand-text)] underline";
+
+function PolicyLinks() {
+  return (
+    <>
+      <a className={policyLinkClass} href={COOKIE_POLICY_URL}>
+        Cookie notice
+      </a>{" "}
+      <a className={policyLinkClass} href={PRIVACY_POLICY_URL}>
+        Privacy notice
+      </a>
+    </>
+  );
+}
 
 export interface ConsentBannerProps {
   mode: "bar" | "manage" | null;
@@ -61,7 +83,9 @@ function ManageChoices({
           </label>
         ) : null}
       </div>
-      <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">{ADVERTISING_NOTICE}</p>
+      <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+        {ADVERTISING_NOTICE} <PolicyLinks />
+      </p>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <button
           type="button"
@@ -115,6 +139,8 @@ export function ConsentBanner({
 
   if (!mode) return null;
 
+  const body = allowAdvertising ? BANNER_BODY : FAILSAFE_BANNER_BODY;
+
   return (
     <div
       role="region"
@@ -125,9 +151,9 @@ export function ConsentBanner({
     >
       <div className="mx-auto max-w-6xl px-4 py-4 md:px-6">
         <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-          {BANNER_BODY.includes("“Cookie settings”") ? (
+          {body.includes("“Cookie settings”") ? (
             <>
-              {BANNER_BODY.slice(0, BANNER_BODY.indexOf("“Cookie settings”"))}
+              {body.slice(0, body.indexOf("“Cookie settings”"))}
               <button
                 type="button"
                 className="font-semibold text-[var(--brand-text)] underline"
@@ -135,12 +161,12 @@ export function ConsentBanner({
               >
                 “Cookie settings”
               </button>
-              {BANNER_BODY.slice(BANNER_BODY.indexOf("“Cookie settings”") + "“Cookie settings”".length)}
+              {body.slice(body.indexOf("“Cookie settings”") + "“Cookie settings”".length)}
             </>
           ) : (
-            BANNER_BODY
+            body
           )}{" "}
-          [Cookie notice] [Privacy notice]
+          <PolicyLinks />
         </p>
 
         {mode === "manage" && (

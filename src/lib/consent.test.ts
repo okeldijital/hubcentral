@@ -5,6 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ADSENSE_SCRIPT_URL,
   BANNER_BODY,
+  COOKIE_POLICY_URL,
+  FAILSAFE_BANNER_BODY,
+  PRIVACY_POLICY_URL,
   CMP_SCRIPT_URL,
   CONSENT_BOOTSTRAP_SCRIPT,
   CONSENT_MAX_AGE_MS,
@@ -73,6 +76,18 @@ describe("consent bootstrap", () => {
     expect(BANNER_BODY).toBe(
       "We use cookies on HubCentral. If you accept, we use Google Analytics to understand how the site is used, and Google AdSense to show ads, which may be personalised. Google may process this data outside your country, including outside South Africa, the EEA, the UK and Switzerland. We ask for your consent before using non-essential cookies. You can accept analytics, accept advertising, reject all, or manage your choices. You can change your mind at any time in “Cookie settings”."
     );
+  });
+
+  it("drops only the accept-advertising phrase on the fail-safe banner", () => {
+    expect(FAILSAFE_BANNER_BODY).toBe(
+      "We use cookies on HubCentral. If you accept, we use Google Analytics to understand how the site is used, and Google AdSense to show ads, which may be personalised. Google may process this data outside your country, including outside South Africa, the EEA, the UK and Switzerland. We ask for your consent before using non-essential cookies. You can accept analytics, reject all, or manage your choices. You can change your mind at any time in “Cookie settings”."
+    );
+    expect(FAILSAFE_BANNER_BODY).not.toContain("accept advertising");
+  });
+
+  it("points cookie and privacy notices at the corporate policy pages", () => {
+    expect(COOKIE_POLICY_URL).toBe("https://okeldijital.africa/cookie-policy.html");
+    expect(PRIVACY_POLICY_URL).toBe("https://okeldijital.africa/privacy-policy.html");
   });
 });
 

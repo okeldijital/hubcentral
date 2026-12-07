@@ -8,8 +8,11 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 import { ConsentProvider } from "./ConsentProvider";
 
-const PLACEHOLDERS = "[Cookie notice] [Privacy notice]";
 const AD_BUTTON = "Accept advertising";
+const POLICY_LINKS = [
+  { text: "Cookie notice", href: "https://okeldijital.africa/cookie-policy.html" },
+  { text: "Privacy notice", href: "https://okeldijital.africa/privacy-policy.html" },
+];
 const AD_CHECKBOX = "Advertising (personalised Google ads)";
 
 function resetGlobals() {
@@ -40,6 +43,28 @@ function installApi(kind: "unprompted" | "does-not-apply") {
     }
     if (command === "addEventListener" || command === "getTCData") callback(data, true);
   };
+}
+
+function policyAnchors() {
+  return [...document.querySelectorAll("[data-testid=consent-banner] a")].map((anchor) => ({
+    text: anchor.textContent?.trim() ?? "",
+    href: anchor.getAttribute("href"),
+    target: anchor.getAttribute("target"),
+    tabIndex: (anchor as HTMLAnchorElement).tabIndex,
+    className: anchor.getAttribute("class"),
+  }));
+}
+
+function expectPolicyLinks() {
+  const anchors = policyAnchors();
+  for (const link of POLICY_LINKS) {
+    const match = anchors.find((anchor) => anchor.text === link.text && anchor.href === link.href);
+    expect(match).toMatchObject({ target: null, tabIndex: 0 });
+    expect(match?.className).toContain("underline");
+  }
+  expect(document.body.textContent).not.toContain("[Cookie notice]");
+  expect(document.body.textContent).not.toContain("[Privacy notice]");
+  expect(tabStops()).toEqual(expect.arrayContaining(POLICY_LINKS.map((link) => link.text)));
 }
 
 function buttonLabels() {
@@ -126,14 +151,20 @@ describe("v1.1 advertising controls", () => {
     expect(buttonLabels()).not.toContain(AD_BUTTON);
     expect(checkboxLabels()).toEqual([]);
     expect(tabStops()).not.toContain(AD_BUTTON);
-    expect(document.body.textContent).toContain(PLACEHOLDERS);
+    expect(document.querySelector("[data-testid=consent-banner]")?.textContent).toContain(
+      "You can accept analytics, reject all, or manage your choices."
+    );
+    expect(document.querySelector("[data-testid=consent-banner]")?.textContent).not.toContain(
+      "accept advertising"
+    );
+    expectPolicyLinks();
     expect(document.querySelector("[aria-hidden]")).toBeNull();
 
     click("Manage");
     expect(checkboxLabels()).toEqual(["Analytics"]);
     expect(buttonLabels()).not.toContain(AD_BUTTON);
     expect(tabStops().some((stop) => stop.includes("Advertising"))).toBe(false);
-    expect(document.body.textContent).toContain(PLACEHOLDERS);
+    expectPolicyLinks();
 
     click("Save choices");
     expect(JSON.parse(localStorage.getItem("hc_consent") ?? "{}").advertising).toBe(false);
@@ -142,15 +173,19 @@ describe("v1.1 advertising controls", () => {
     await mount("does-not-apply");
     expect(buttonLabels()).toContain(AD_BUTTON);
     expect(tabStops()).toContain(AD_BUTTON);
-    expect(document.body.textContent).toContain(PLACEHOLDERS);
+    expect(document.querySelector("[data-testid=consent-banner]")?.textContent).toContain(
+      "You can accept analytics, accept advertising, reject all, or manage your choices."
+    );
+    expectPolicyLinks();
     click("Manage");
     expect(checkboxLabels()).toContain(AD_CHECKBOX);
     expect(tabStops()).toContain(`checkbox:${AD_CHECKBOX}`);
+    expectPolicyLinks();
 
     await mount("missing");
     expect(buttonLabels()).toContain(AD_BUTTON);
     expect(tabStops()).toContain(AD_BUTTON);
-    expect(document.body.textContent).toContain(PLACEHOLDERS);
+    expectPolicyLinks();
     click("Manage");
     expect(checkboxLabels()).toContain(AD_CHECKBOX);
     expect(tabStops()).toContain(`checkbox:${AD_CHECKBOX}`);

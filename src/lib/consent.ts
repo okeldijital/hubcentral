@@ -94,6 +94,24 @@ export const GOOGLE_VENDOR_ID = "755";
 export const BANNER_BODY =
   "We use cookies on HubCentral. If you accept, we use Google Analytics to understand how the site is used, and Google AdSense to show ads, which may be personalised. Google may process this data outside your country, including outside South Africa, the EEA, the UK and Switzerland. We ask for your consent before using non-essential cookies. You can accept analytics, accept advertising, reject all, or manage your choices. You can change your mind at any time in “Cookie settings”.";
 
+/**
+ * Fail-safe banner only (`gdprApplies` true, advertising controls omitted).
+ * The choice list no longer offers advertising. Every other sentence matches
+ * `BANNER_BODY`.
+ */
+const STANDARD_CHOICE_PHRASE =
+  "You can accept analytics, accept advertising, reject all, or manage your choices.";
+const FAILSAFE_CHOICE_PHRASE = "You can accept analytics, reject all, or manage your choices.";
+
+export const FAILSAFE_BANNER_BODY = BANNER_BODY.replace(
+  STANDARD_CHOICE_PHRASE,
+  FAILSAFE_CHOICE_PHRASE
+);
+
+/** Corporate policy pages. Canonical URLs from okel-dijital-web, not clean-URL aliases. */
+export const COOKIE_POLICY_URL = "https://okeldijital.africa/cookie-policy.html";
+export const PRIVACY_POLICY_URL = "https://okeldijital.africa/privacy-policy.html";
+
 export const ADVERTISING_NOTICE =
   "If you accept advertising, we use Google AdSense to show ads on this site, which may be personalised. Google may process this data outside your country, including outside South Africa, the EEA, the UK and Switzerland. If you do not accept advertising, we will not load Google ads. You can change this in “Cookie settings”.";
 
