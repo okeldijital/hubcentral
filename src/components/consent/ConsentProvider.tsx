@@ -50,6 +50,7 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
   const [path, setPath] = useState<ConsentPath>("pending");
   const [choice, setChoice] = useState<ConsentChoice>(denied);
   const [banner, setBanner] = useState<"bar" | "manage" | null>(null);
+  const [allowAdvertising, setAllowAdvertising] = useState(true);
   const pathRef = useRef<ConsentPath>("pending");
   const queuedOpen = useRef(false);
   const gdprAppliesRef = useRef(false);
@@ -109,6 +110,7 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
       // with no tcString and no Google message inside the timeout).
       const gdprApplies = signal.status === "unprompted";
       gdprAppliesRef.current = gdprApplies;
+      setAllowAdvertising(!gdprApplies);
       pathRef.current = "custom";
       setPath("custom");
       commitConsentPath("custom");
@@ -150,6 +152,7 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
         <ConsentBanner
           mode={banner}
           choice={choice}
+          allowAdvertising={allowAdvertising}
           onAcceptAnalytics={() => applyCustom({ analytics: true, advertising: false })}
           onAcceptAdvertising={() => applyCustom({ analytics: false, advertising: true })}
           onRejectAll={() => applyCustom(denied)}

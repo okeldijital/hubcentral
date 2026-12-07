@@ -25,8 +25,9 @@
  *   "unprompted". v1.1 banner, both categories denied. This is the fail-safe
  *   for a CMP that knows the region but never shows a message and never
  *   returns a string (for example before the AdSense message is published).
- *   AdSense is not loaded on this path, including if the visitor clicks
- *   "Accept advertising". A TCF region must not get ads without a TCF string.
+ *   The banner does not render "Accept advertising" or the advertising
+ *   checkbox. AdSense is not loaded on this path. A TCF region must not get
+ *   ads without a TCF string.
  *
  * Detection reads the current state when it starts, not only later events.
  * `addEventListener` is called for its immediate callback, plus `getTCData`
@@ -340,8 +341,9 @@ export function loadAdSense(): boolean {
 export interface ConsentApplyOptions {
   /**
    * The CMP reported `gdprApplies: true` and the visitor is on the v1.1
-   * banner (the unprompted fail-safe). AdSense must not load, even if the
-   * visitor accepts advertising, because there is no TCF string.
+   * banner (the unprompted fail-safe). AdSense must not load. The banner
+   * does not offer the advertising choice; this still forces advertising
+   * off if a caller passes it, because there is no TCF string.
    */
   gdprApplies?: boolean;
 }

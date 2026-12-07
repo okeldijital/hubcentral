@@ -9,6 +9,13 @@ const choiceButtonClass =
 export interface ConsentBannerProps {
   mode: "bar" | "manage" | null;
   choice: ConsentChoice;
+  /**
+   * False only on the unprompted fail-safe (`gdprApplies` true, v1.1 banner).
+   * The advertising button and checkbox are omitted from the tree, so they
+   * are not announced and not in the tab order. Every other v1.1 path keeps
+   * both controls.
+   */
+  allowAdvertising: boolean;
   onAcceptAnalytics: () => void;
   onAcceptAdvertising: () => void;
   onRejectAll: () => void;
@@ -18,10 +25,12 @@ export interface ConsentBannerProps {
 
 function ManageChoices({
   choice,
+  allowAdvertising,
   onSave,
   onRejectAll,
 }: {
   choice: ConsentChoice;
+  allowAdvertising: boolean;
   onSave: (choice: ConsentChoice) => void;
   onRejectAll: () => void;
 }) {
@@ -30,7 +39,7 @@ function ManageChoices({
 
   return (
     <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--background)] p-4">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className={allowAdvertising ? "grid gap-3 sm:grid-cols-2" : "grid gap-3"}>
         <label className="flex items-start gap-3 text-sm font-semibold text-[var(--text-primary)]">
           <input
             type="checkbox"
@@ -40,19 +49,25 @@ function ManageChoices({
           />
           Analytics
         </label>
-        <label className="flex items-start gap-3 text-sm font-semibold text-[var(--text-primary)]">
-          <input
-            type="checkbox"
-            className="mt-1 h-4 w-4"
-            checked={advertising}
-            onChange={(event) => setAdvertising(event.target.checked)}
-          />
-          Advertising (personalised Google ads)
-        </label>
+        {allowAdvertising ? (
+          <label className="flex items-start gap-3 text-sm font-semibold text-[var(--text-primary)]">
+            <input
+              type="checkbox"
+              className="mt-1 h-4 w-4"
+              checked={advertising}
+              onChange={(event) => setAdvertising(event.target.checked)}
+            />
+            Advertising (personalised Google ads)
+          </label>
+        ) : null}
       </div>
       <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">{ADVERTISING_NOTICE}</p>
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <button type="button" className={choiceButtonClass} onClick={() => onSave({ analytics, advertising })}>
+        <button
+          type="button"
+          className={choiceButtonClass}
+          onClick={() => onSave({ analytics, advertising: allowAdvertising ? advertising : false })}
+        >
           Save choices
         </button>
         <button type="button" className={choiceButtonClass} onClick={onRejectAll}>
@@ -66,6 +81,7 @@ function ManageChoices({
 export function ConsentBanner({
   mode,
   choice,
+  allowAdvertising,
   onAcceptAnalytics,
   onAcceptAdvertising,
   onRejectAll,
@@ -129,21 +145,30 @@ export function ConsentBanner({
 
         {mode === "manage" && (
           <ManageChoices
-            key={`${choice.analytics}-${choice.advertising}`}
+            key={`${choice.analytics}-${choice.advertising}-${allowAdvertising}`}
             choice={choice}
+            allowAdvertising={allowAdvertising}
             onRejectAll={onRejectAll}
             onSave={onSave}
           />
         )}
 
         {mode === "bar" && (
-          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div
+            className={
+              allowAdvertising
+                ? "mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4"
+                : "mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3"
+            }
+          >
             <button type="button" className={choiceButtonClass} onClick={onAcceptAnalytics}>
               Accept analytics
             </button>
-            <button type="button" className={choiceButtonClass} onClick={onAcceptAdvertising}>
-              Accept advertising
-            </button>
+            {allowAdvertising ? (
+              <button type="button" className={choiceButtonClass} onClick={onAcceptAdvertising}>
+                Accept advertising
+              </button>
+            ) : null}
             <button type="button" className={choiceButtonClass} onClick={onRejectAll}>
               Reject all
             </button>
