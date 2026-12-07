@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { siteMetadata } from "@/lib/siteMetadata";
 import { NewsletterForm } from "./NewsletterForm";
+import { useConsent } from "@/components/consent/ConsentProvider";
 
 const footerLinks = {
   content: [
@@ -23,6 +24,8 @@ const footerLinks = {
 };
 
 export function Footer() {
+  const { openPrivacySettings } = useConsent();
+
   return (
     <footer className="border-t border-[var(--border)] bg-[var(--surface-1)]">
       <div className="mx-auto max-w-6xl px-4 py-12 md:px-6">
@@ -116,6 +119,15 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <button
+                  type="button"
+                  onClick={openPrivacySettings}
+                  className="text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--brand-text)]"
+                >
+                  Privacy settings
+                </button>
+              </li>
             </ul>
           </div>
           <div className="md:col-span-1">

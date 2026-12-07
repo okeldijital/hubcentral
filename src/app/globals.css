@@ -168,6 +168,40 @@ body {
   scroll-margin-top: 5rem;
 }
 
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+
+.prose :where(table) {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.prose :where(th),
+.prose :where(td) {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  vertical-align: top;
+}
+
+.prose :where(thead th) {
+  background: var(--surface-1);
+}
+
+html[data-consent-banner] body {
+  padding-bottom: calc(var(--consent-banner-offset, 16rem) + 1rem);
+}
+
+.summary-marker-hide > summary {
+  list-style: none;
+}
+
+.summary-marker-hide > summary::-webkit-details-marker {
+  display: none;
+}
+
 /* ────────────────────────────────────────────────
    HERO GRADIENT ANIMATION
    ──────────────────────────────────────────────── */

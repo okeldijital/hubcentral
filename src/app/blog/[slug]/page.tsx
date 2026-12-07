@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { absoluteUrl } from "@/lib/seo";
-import { getPostBySlug, getPostSlugs, getAllPosts, getReadingTime } from "@/lib/mdx";
+import { getPostBySlug, getPostSlugs, getReadingTime, splitMdxAroundAd } from "@/lib/mdx";
+import { articleMdxOptions } from "@/lib/mdx-render";
 import { Sidebar } from "@/components/Sidebar";
 import { Callout, Table, FAQ, Checklist, MDXImage, ProCon, AffiliateBox, StepList, Step, SidebarAd } from "@/components/MDXComponents";
 import MidArticleAd from "@/components/MidArticleAd";
@@ -233,45 +234,38 @@ export default async function BlogPostPage({ params }: Props) {
                   </figure>
                 )}
 
-                {/* Render body content with Ad split */}
                 {(() => {
-                  const blocks = post.content.split(/\n\n+/);
-                  let wordCount = 0;
-                  let adIndex = blocks.length;
-                  
-                  const hasManualAd = post.content.includes("<MidArticleAd") || post.content.includes("{MidArticleAd");
-
-                  for (let i = 0; i < blocks.length; i++) {
-                    wordCount += blocks[i].split(/\s+/).length;
-                    if (!hasManualAd && wordCount >= 300 && i < blocks.length - 2) {
-                      adIndex = i + 1;
-                      break;
-                    }
-                  }
-
-                  if (adIndex >= blocks.length - 1) {
+                  const split = splitMdxAroundAd(post.content);
+                  if (!split) {
                     return (
                       <div className="prose prose-zinc max-w-none dark:prose-invert">
-                        <MDXRemote source={post.content} components={components} />
+                        <MDXRemote
+                          source={post.content}
+                          components={components}
+                          options={articleMdxOptions}
+                        />
                       </div>
                     );
                   }
 
-                  const beforeAdContent = blocks.slice(0, adIndex).join("\n\n");
-                  const afterAdContent = blocks.slice(adIndex).join("\n\n");
-
                   return (
                     <>
                       <div className="prose prose-zinc max-w-none dark:prose-invert">
-                        <MDXRemote source={beforeAdContent} components={components} />
+                        <MDXRemote
+                          source={split.before}
+                          components={components}
+                          options={articleMdxOptions}
+                        />
                       </div>
-                      
                       <div className="my-10">
                         <MidArticleAd />
                       </div>
-                      
                       <div className="prose prose-zinc max-w-none dark:prose-invert">
-                        <MDXRemote source={afterAdContent} components={components} />
+                        <MDXRemote
+                          source={split.after}
+                          components={components}
+                          options={articleMdxOptions}
+                        />
                       </div>
                     </>
                   );
