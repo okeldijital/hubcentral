@@ -95,18 +95,21 @@ export const BANNER_BODY =
   "We use cookies on HubCentral. If you accept, we use Google Analytics to understand how the site is used, and Google AdSense to show ads, which may be personalised. Google may process this data outside your country, including outside South Africa, the EEA, the UK and Switzerland. We ask for your consent before using non-essential cookies. You can accept analytics, accept advertising, reject all, or manage your choices. You can change your mind at any time in “Cookie settings”.";
 
 /**
- * Fail-safe banner only (`gdprApplies` true, advertising controls omitted).
- * The choice list no longer offers advertising. Every other sentence matches
- * `BANNER_BODY`.
+ * Fail-safe only (`gdprApplies` true, advertising controls omitted).
+ * Replaces the personalised-AdSense clause. The analytics words stay, as
+ * their own sentence. The choice list is the N13 phrase.
  */
-const STANDARD_CHOICE_PHRASE =
-  "You can accept analytics, accept advertising, reject all, or manage your choices.";
+export const FAILSAFE_ADSENSE_LINE =
+  "HubCentral also uses Google AdSense to show ads, but advertising is switched off while our consent tool is unavailable.";
+
 const FAILSAFE_CHOICE_PHRASE = "You can accept analytics, reject all, or manage your choices.";
 
-export const FAILSAFE_BANNER_BODY = BANNER_BODY.replace(
-  STANDARD_CHOICE_PHRASE,
-  FAILSAFE_CHOICE_PHRASE
-);
+export const FAILSAFE_BANNER_BODY =
+  "We use cookies on HubCentral. If you accept, we use Google Analytics to understand how the site is used. " +
+  FAILSAFE_ADSENSE_LINE +
+  " Google may process this data outside your country, including outside South Africa, the EEA, the UK and Switzerland. We ask for your consent before using non-essential cookies. " +
+  FAILSAFE_CHOICE_PHRASE +
+  " You can change your mind at any time in “Cookie settings”.";
 
 /** Corporate policy pages. Canonical URLs from okel-dijital-web, not clean-URL aliases. */
 export const COOKIE_POLICY_URL = "https://okeldijital.africa/cookie-policy.html";

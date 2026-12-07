@@ -3,9 +3,11 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  ADVERTISING_NOTICE,
   ADSENSE_SCRIPT_URL,
   BANNER_BODY,
   COOKIE_POLICY_URL,
+  FAILSAFE_ADSENSE_LINE,
   FAILSAFE_BANNER_BODY,
   PRIVACY_POLICY_URL,
   CMP_SCRIPT_URL,
@@ -78,11 +80,18 @@ describe("consent bootstrap", () => {
     );
   });
 
-  it("drops only the accept-advertising phrase on the fail-safe banner", () => {
-    expect(FAILSAFE_BANNER_BODY).toBe(
-      "We use cookies on HubCentral. If you accept, we use Google Analytics to understand how the site is used, and Google AdSense to show ads, which may be personalised. Google may process this data outside your country, including outside South Africa, the EEA, the UK and Switzerland. We ask for your consent before using non-essential cookies. You can accept analytics, reject all, or manage your choices. You can change your mind at any time in “Cookie settings”."
+  it("uses the approved fail-safe banner paragraph", () => {
+    expect(FAILSAFE_ADSENSE_LINE).toBe(
+      "HubCentral also uses Google AdSense to show ads, but advertising is switched off while our consent tool is unavailable."
     );
-    expect(FAILSAFE_BANNER_BODY).not.toContain("accept advertising");
+    expect(FAILSAFE_BANNER_BODY).toBe(
+      "We use cookies on HubCentral. If you accept, we use Google Analytics to understand how the site is used. HubCentral also uses Google AdSense to show ads, but advertising is switched off while our consent tool is unavailable. Google may process this data outside your country, including outside South Africa, the EEA, the UK and Switzerland. We ask for your consent before using non-essential cookies. You can accept analytics, reject all, or manage your choices. You can change your mind at any time in “Cookie settings”."
+    );
+    expect(FAILSAFE_BANNER_BODY).toContain(FAILSAFE_ADSENSE_LINE);
+    expect(FAILSAFE_BANNER_BODY).not.toContain("and Google AdSense to show ads, which may be personalised");
+    expect(ADVERTISING_NOTICE).toBe(
+      "If you accept advertising, we use Google AdSense to show ads on this site, which may be personalised. Google may process this data outside your country, including outside South Africa, the EEA, the UK and Switzerland. If you do not accept advertising, we will not load Google ads. You can change this in “Cookie settings”."
+    );
   });
 
   it("points cookie and privacy notices at the corporate policy pages", () => {

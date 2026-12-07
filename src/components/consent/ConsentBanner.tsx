@@ -5,6 +5,7 @@ import {
   ADVERTISING_NOTICE,
   BANNER_BODY,
   COOKIE_POLICY_URL,
+  FAILSAFE_ADSENSE_LINE,
   FAILSAFE_BANNER_BODY,
   PRIVACY_POLICY_URL,
   type ConsentChoice,
@@ -83,8 +84,8 @@ function ManageChoices({
           </label>
         ) : null}
       </div>
-      <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-        {ADVERTISING_NOTICE} <PolicyLinks />
+      <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]" data-testid="consent-advertising-notice">
+        {allowAdvertising ? ADVERTISING_NOTICE : FAILSAFE_ADSENSE_LINE} <PolicyLinks />
       </p>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <button
@@ -150,7 +151,7 @@ export function ConsentBanner({
       className="fixed inset-x-0 bottom-0 z-40 max-h-[70vh] overflow-y-auto border-t border-[var(--border)] bg-[var(--surface-1)] shadow-[0_-8px_24px_rgba(0,0,0,0.08)]"
     >
       <div className="mx-auto max-w-6xl px-4 py-4 md:px-6">
-        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+        <p className="text-sm leading-relaxed text-[var(--text-secondary)]" data-testid="consent-banner-body">
           {body.includes("“Cookie settings”") ? (
             <>
               {body.slice(0, body.indexOf("“Cookie settings”"))}

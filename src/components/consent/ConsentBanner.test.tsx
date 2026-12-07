@@ -6,6 +6,7 @@ import { act, createElement } from "react";
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
+import { ADVERTISING_NOTICE, BANNER_BODY, FAILSAFE_ADSENSE_LINE, FAILSAFE_BANNER_BODY } from "@/lib/consent";
 import { ConsentProvider } from "./ConsentProvider";
 
 const AD_BUTTON = "Accept advertising";
@@ -151,11 +152,14 @@ describe("v1.1 advertising controls", () => {
     expect(buttonLabels()).not.toContain(AD_BUTTON);
     expect(checkboxLabels()).toEqual([]);
     expect(tabStops()).not.toContain(AD_BUTTON);
-    expect(document.querySelector("[data-testid=consent-banner]")?.textContent).toContain(
-      "You can accept analytics, reject all, or manage your choices."
+    expect(document.querySelector("[data-testid=consent-banner-body]")?.textContent?.replace(/\s+/g, " ")).toContain(
+      FAILSAFE_BANNER_BODY
     );
-    expect(document.querySelector("[data-testid=consent-banner]")?.textContent).not.toContain(
-      "accept advertising"
+    expect(document.querySelector("[data-testid=consent-banner-body]")?.textContent).toContain(
+      FAILSAFE_ADSENSE_LINE
+    );
+    expect(document.querySelector("[data-testid=consent-banner-body]")?.textContent).not.toContain(
+      "and Google AdSense to show ads, which may be personalised"
     );
     expectPolicyLinks();
     expect(document.querySelector("[aria-hidden]")).toBeNull();
@@ -164,6 +168,12 @@ describe("v1.1 advertising controls", () => {
     expect(checkboxLabels()).toEqual(["Analytics"]);
     expect(buttonLabels()).not.toContain(AD_BUTTON);
     expect(tabStops().some((stop) => stop.includes("Advertising"))).toBe(false);
+    expect(document.querySelector("[data-testid=consent-advertising-notice]")?.textContent).toContain(
+      FAILSAFE_ADSENSE_LINE
+    );
+    expect(document.querySelector("[data-testid=consent-advertising-notice]")?.textContent).not.toContain(
+      ADVERTISING_NOTICE
+    );
     expectPolicyLinks();
 
     click("Save choices");
@@ -173,21 +183,42 @@ describe("v1.1 advertising controls", () => {
     await mount("does-not-apply");
     expect(buttonLabels()).toContain(AD_BUTTON);
     expect(tabStops()).toContain(AD_BUTTON);
-    expect(document.querySelector("[data-testid=consent-banner]")?.textContent).toContain(
-      "You can accept analytics, accept advertising, reject all, or manage your choices."
+    expect(document.querySelector("[data-testid=consent-banner-body]")?.textContent?.replace(/\s+/g, " ")).toContain(
+      BANNER_BODY
+    );
+    expect(document.querySelector("[data-testid=consent-banner-body]")?.textContent).not.toContain(
+      FAILSAFE_ADSENSE_LINE
     );
     expectPolicyLinks();
     click("Manage");
     expect(checkboxLabels()).toContain(AD_CHECKBOX);
     expect(tabStops()).toContain(`checkbox:${AD_CHECKBOX}`);
+    expect(document.querySelector("[data-testid=consent-advertising-notice]")?.textContent).toContain(
+      ADVERTISING_NOTICE
+    );
+    expect(document.querySelector("[data-testid=consent-advertising-notice]")?.textContent).not.toContain(
+      FAILSAFE_ADSENSE_LINE
+    );
     expectPolicyLinks();
 
     await mount("missing");
     expect(buttonLabels()).toContain(AD_BUTTON);
     expect(tabStops()).toContain(AD_BUTTON);
+    expect(document.querySelector("[data-testid=consent-banner-body]")?.textContent?.replace(/\s+/g, " ")).toContain(
+      BANNER_BODY
+    );
+    expect(document.querySelector("[data-testid=consent-banner-body]")?.textContent).not.toContain(
+      FAILSAFE_ADSENSE_LINE
+    );
     expectPolicyLinks();
     click("Manage");
     expect(checkboxLabels()).toContain(AD_CHECKBOX);
     expect(tabStops()).toContain(`checkbox:${AD_CHECKBOX}`);
+    expect(document.querySelector("[data-testid=consent-advertising-notice]")?.textContent).toContain(
+      ADVERTISING_NOTICE
+    );
+    expect(document.querySelector("[data-testid=consent-advertising-notice]")?.textContent).not.toContain(
+      FAILSAFE_ADSENSE_LINE
+    );
   }, 10000);
 });
