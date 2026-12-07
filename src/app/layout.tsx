@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
 import { siteMetadata } from "@/lib/siteMetadata";
 import { baseUrl, baseOpenGraph } from "@/lib/seo";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { ReadingProgress } from "@/components/ReadingProgress";
+import { ConsentProvider } from "@/components/consent/ConsentProvider";
+import { CMP_SCRIPT_URL, CONSENT_BOOTSTRAP_SCRIPT } from "@/lib/consent";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -59,33 +60,16 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${geistMono.variable} dark h-full antialiased`}>
       <head>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: schemaData }} />
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-PZWZ2WH48R"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-PZWZ2WH48R');
-          `}
-        </Script>
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_BOOTSTRAP_SCRIPT }} />
+        <script async src={CMP_SCRIPT_URL} />
       </head>
       <body className="flex min-h-full flex-col bg-[var(--background)] text-[var(--foreground)] selection:bg-amber-200 selection:text-amber-900 dark:selection:bg-amber-800 dark:selection:text-amber-100">
-        <ReadingProgress />
-        <Nav />
-        <main className="flex-1">{children}</main>
-        <Footer />
-        {/* AdSense script - loaded once */}
-        {siteMetadata.ads.adSensePublisherId && (
-          <script
-            async
-            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${siteMetadata.ads.adSensePublisherId}`}
-            // @ts-ignore - Next.js types don't include crossOrigin for script tag
-            crossOrigin="anonymous"
-          />
-        )}
+        <ConsentProvider>
+          <ReadingProgress />
+          <Nav />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </ConsentProvider>
       </body>
     </html>
   );
