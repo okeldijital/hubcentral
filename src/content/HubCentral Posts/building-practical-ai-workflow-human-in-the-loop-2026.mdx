@@ -1,0 +1,383 @@
+---
+title: 'Building a Practical AI Workflow: How We Turned a Manual Process Into a Human-in-the-Loop System'
+date: '2026-12-07'
+lastmod: '2026-12-01'
+summary: 'How Okel Dijital turned one manual process into a human-in-the-loop AI workflow: the map, the AI steps, the approval checkpoints and what broke.'
+tags: ['ai-tools', 'workflows', 'human-in-the-loop', 'case-study', 'small-teams', 'ai-integration', 'okel-dijital', 'south-africa', '2026']
+image: '/images/building-practical-ai-workflow-human-in-the-loop-2026.png'
+author: 'Nkululeko Nkosi'
+---
+
+Using AI and having an AI workflow you trust are two different things.
+
+Most small businesses are already doing the first. Bizcommunity, reporting on [Xero's 2026 State of South African Small Business report](https://www.bizcommunity.com/article/ai-adoption-is-rising-among-south-african-smes-but-so-is-confusion-419869a), says **52%** of small businesses use AI tools daily or weekly, **56%** want more support understanding how AI applies to their own operations, and **34%** feel overwhelmed by the amount of information about AI. Plenty of use, not much clarity on how it fits.
+
+The companies getting real value tend to do something more deliberate. McKinsey's [State of AI in 2026](https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai) survey found that its AI high performers "fundamentally redesign workflows that are enabled by AI rather than insert AI into existing ones". Nearly three-quarters of those high performers said they had redesigned workflows because of AI, compared with about a quarter of everyone else. McKinsey's respondents lean towards large companies, but the lesson works at any size: **rebuild the process, don't just bolt a tool onto it.**
+
+This article is that rebuild, done on one real process at Okel Dijital: how we write, publish and promote a Hub Central article every week. Microsoft's [2025 Work Trend Index](https://www.microsoft.com/en-us/worklab/work-trend-index/2025-the-year-the-frontier-firm-is-born) describes the goal as "systems that are AI-operated but human-led". That is a fair summary of where we ended up. AI does most of the work. A person still makes the decisions.
+
+In [Week 5 I measured whether the AI workflow was actually saving time](/blog/how-to-measure-ai-workflow-time-savings-2026). This piece explains how the system is built: what the manual process looked like, how we mapped it, which steps went to AI, where the human checkpoints sit, what broke and the guardrails that came out of it. At the end there's a template you can copy.
+
+I'm Nkululeko Nkosi, known as Leko. I run Okel Dijital in Durban and edit Hub Central.
+
+*Hub Central has no affiliate relationships with any vendor or publisher cited here. Sources were checked on 1 December 2026 and may have been updated since.*
+
+<MidArticleAd />
+
+## The Short Version
+
+- **Start from the manual process.** Write down how the work really gets done before AI touches it.
+- **Map before you automate.** Classify every step as AI-suitable, rule-based, human-critical or removable.
+- **Give AI the drafting, not the deciding.** Research, copy and distribution can move to AI. Approval stays with a person.
+- **Put a named human at the steps that matter.** Each checkpoint needs an owner, a list of checks and the power to say no.
+- **Write down what broke and add a guardrail.** Every failure should change the system, not just the output.
+- **Measure, then keep, change or stop.** A workflow earns its place with evidence, not with a feeling.
+
+<figure className="my-8">
+  <img
+    src="/images/building-practical-ai-workflow-human-in-the-loop-2026-six-cards.png"
+    alt="Six cards summarising the article: start from the manual process, map before you automate, give AI the drafting not the deciding, put a named human at the steps that matter, log what broke and add a guardrail, measure then keep, change or stop."
+    width="2400"
+    height="1600"
+    loading="lazy"
+    className="mx-auto block h-auto w-full rounded-xl border border-[var(--border)]"
+  />
+</figure>
+
+## The Process Before: Three Weeks, One Person
+
+### What the work was
+
+Hub Central started as a one-person job. I built the website myself, and every article went through the same cycle:
+
+1. **Research, about a week.** I worked through YouTube videos, articles and Google searches until I understood the topic well enough to write about it.
+2. **Writing and editing, about another week.** Drafting, rewriting and editing until the piece was ready.
+3. **Publishing, in week three.** The article went live on the site.
+4. **Social, after that.** I made the carousels and reels myself and posted them on each platform, each one linking back to the article.
+
+From first search to the last social post, one article took **about three weeks**.
+
+### Where the time went
+
+Nothing in that cycle was wasteful on its own. Each step was real work done properly. The problem was that **every step waited on the same person**. Research couldn't start on the next article while I was still editing this one. Social couldn't start until the article was live. Most of those three weeks went on doing the work, not on deciding whether the work was right.
+
+That distinction is what the rebuild is built around.
+
+## Mapping It: Every Step, Every Hand-Off
+
+Our [workflow-mapping guide](/blog/mapping-your-existing-workflow-before-using-ai-2026) describes the method: write down each step as it actually happens, then classify it into one of four categories. Here is the Hub Central cycle mapped that way, before and after.
+
+<div className="my-8 overflow-hidden rounded-xl border border-[var(--border)] shadow-sm">
+  <div className="overflow-x-auto">
+    <table className="min-w-full text-sm">
+      <caption className="bg-[var(--surface-1)] p-3 text-left text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] border-b border-[var(--border)]">The Hub Central article cycle, before and after</caption>
+      <thead className="bg-[var(--surface-1)] text-[var(--text-primary)]">
+        <tr>
+          <th className="border-b border-[var(--border)] px-4 py-3 text-left font-bold">Step</th>
+          <th className="border-b border-[var(--border)] px-4 py-3 text-left font-bold">Before</th>
+          <th className="border-b border-[var(--border)] px-4 py-3 text-left font-bold">Now</th>
+          <th className="border-b border-[var(--border)] px-4 py-3 text-left font-bold">Classification</th>
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-[var(--border)] bg-[var(--background)]">
+        <tr className="hover:bg-[var(--surface-1)]/50 transition-colors">
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Research the topic</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Me, about a week of videos, articles and searches</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">AI, including checking that sources are recent and that the piece fits Hub Central's article type</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">AI-suitable</td>
+        </tr>
+        <tr className="hover:bg-[var(--surface-1)]/50 transition-colors">
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Approve the research</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Happened in my head, if at all</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Me: checkpoint 1, the research scan</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Human-critical</td>
+        </tr>
+        <tr className="hover:bg-[var(--surface-1)]/50 transition-colors">
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Write and edit</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Me, about another week</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">AI writes the copy</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">AI-suitable</td>
+        </tr>
+        <tr className="hover:bg-[var(--surface-1)]/50 transition-colors">
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Approve the draft</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Mixed in with editing</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Me: checkpoint 2, the draft scan</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Human-critical</td>
+        </tr>
+        <tr className="hover:bg-[var(--surface-1)]/50 transition-colors">
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Work out the read time</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Not a separate step</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Calculated from the word count, then verified at checkpoint 2</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Rule-based</td>
+        </tr>
+        <tr className="hover:bg-[var(--surface-1)]/50 transition-colors">
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Publish the article</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Me, in week three</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">AI handles publishing</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">AI-suitable, behind the human checkpoints</td>
+        </tr>
+        <tr className="hover:bg-[var(--surface-1)]/50 transition-colors">
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Social: carousels, reels and links on each platform</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">Me, after the article was live</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">AI handles social</td>
+          <td className="px-4 py-3 text-[var(--text-secondary)]">AI-suitable, behind the human checkpoints</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+Two things stand out in the map. First, **the approval steps didn't exist as steps before.** When one person does everything, checking is mixed into the doing, so it never gets its own time or its own checklist. Second, **almost everything that took time was AI-suitable.** The steps that needed my judgement were small. They just had never been separated out.
+
+<figure className="my-8">
+  <img
+    src="/images/building-practical-ai-workflow-human-in-the-loop-2026-before-after-map.png"
+    alt="Before-and-after map of the Hub Central article workflow: on the left every step is manual; on the right research, writing, publishing and social are AI-assisted, with two human checkpoints for the research scan and the draft scan."
+    width="2400"
+    height="1600"
+    loading="lazy"
+    className="mx-auto block h-auto w-full rounded-xl border border-[var(--border)]"
+  />
+</figure>
+
+## Where AI Fits (and Where It Doesn't)
+
+### Steps we gave to AI
+
+AI now does the research, writes the copy, and handles publishing and social. In research, that includes two things I used to do by instinct: **confirming that the information is recent**, and **knowing what kind of article Hub Central publishes**, so a how-to reads like a how-to and a case study like this one reads like a case study.
+
+Whether you'd call the thing doing this work an agent, an automation or an assistant is next week's question. For this article the label doesn't matter. What matters is which steps it owns and where it stops.
+
+### Steps we kept human, and why
+
+I kept four checks for myself: **accuracy, brand alignment, privacy and freshness.** None of them is about speed. Each one is about whether the article should exist in the form it's in, and whether Hub Central can stand behind it.
+
+Microsoft's Work Trend Index makes the same point about why some work stays with people. Its example is that lawyers may use AI to summarise case law, but high-stakes negotiations often need human judgement, "not just for their complexity, but because society expects people to be responsible for the consequences." A blog article is not a negotiation, but the principle holds. My name is on the byline. If something is wrong, out of date or tone-deaf, that's on me, not on a model.
+
+## Where the Human Checkpoints Sit
+
+The new cycle has two checkpoints. Both are mine.
+
+### Checkpoint 1: The research scan
+
+Before any writing starts, I go through the research and check for:
+
+- **Outdated information.** Is anything stale?
+- **Privacy problems.** Does anything expose information it shouldn't?
+- **Currency.** Is this still how things work right now?
+
+If the research doesn't pass, it goes back before any writing starts. That's the cheapest place to stop a bad article.
+
+### Checkpoint 2: The draft scan
+
+When the draft is ready, I run the same checks again, plus:
+
+- **Language and tone.** It can't sound generic or like someone else. It has to sound like Hub Central.
+- **Readability.** It has to be easy to read.
+- **Read time.** The read time shown has to be accurate.
+
+### What makes a checkpoint real, not a rubber stamp
+
+A checkpoint only works if the person at it actually decides something. Two published frameworks describe what that takes.
+
+The first is the UK Information Commissioner's Office. Its draft guidance on automated decision-making, published for consultation on 31 March 2026, sets a test for meaningful human involvement. According to [a summary by the law firm Brodies](https://brodies.com/insights/ip-technology-and-data/automated-decision-making-ico-consults-on-updated-guidance/) (20 May 2026), the involvement must:
+
+- be active;
+- be carried out by someone with sufficient authority and competence;
+- include the ability to influence, challenge or change the outcome; and
+- take place before the decision is finalised and applied.
+
+The draft also emphasises keeping records of the review. UK law doesn't apply to a South African small business, and the guidance was still a draft at the time of Brodies' summary. Treat it as a useful benchmark, not an obligation.
+
+The second is the US National Institute of Standards and Technology. Its [Generative AI Profile](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) (July 2024) warns that "humans may over-rely on GAI systems or may unjustifiably perceive GAI content to be of higher quality than that produced by other sources." It calls this automation bias, "excessive deference to automated systems." Polished AI copy is especially good at triggering it, because it reads as finished even when it isn't.
+
+Put together, that gives you four practical tests for any checkpoint:
+
+1. **Does it have one named owner** who knows the subject?
+2. **Does it have a written list of checks**, so the reviewer looks for specific problems rather than a general sense of "looks fine"?
+3. **Can the owner say no**, and send the work back or stop it?
+4. **Does it happen before the work goes out**, not after?
+
+### Reversible and irreversible steps
+
+Not every step needs the same scrutiny. A research summary can be redone. A published article, a sent email or a social post that's already been shared is much harder to take back.
+
+Anthropic's February 2026 study of how people use its own agent products, [Measuring AI agent autonomy in practice](https://www.anthropic.com/research/measuring-agent-autonomy), found that only **0.8%** of the actions it observed appeared to be irreversible, with "sending an email to a customer" as its example. It's vendor research on vendor products, but the shape is useful: most steps are cheap to undo, and a few aren't. The workflow tool n8n's documentation on [human-in-the-loop for tools](https://docs.n8n.io/advanced-ai/human-in-the-loop-tools/) recommends human review when tools perform irreversible actions, listing "deleting data, sending external communications, or making purchases."
+
+**A rule of thumb for small teams: anything that publishes, sends, pays or deletes waits for a human.** In our workflow, both checkpoints come before anything is published.
+
+<figure className="my-8">
+  <img
+    src="/images/building-practical-ai-workflow-human-in-the-loop-2026-checkpoints.png"
+    alt="Workflow line with two numbered human checkpoints, the research scan and the draft scan, each showing its owner, what is checked and the options approve, revise or stop, with publishing and social posting highlighted as hard-to-reverse steps."
+    width="2400"
+    height="1600"
+    loading="lazy"
+    className="mx-auto block h-auto w-full rounded-xl border border-[var(--border)]"
+  />
+</figure>
+
+## What Broke, and the Guardrails We Added
+
+The first versions of the AI workflow didn't get everything right. Three problems kept showing up.
+
+### Read times that didn't match the article
+
+The read time shown on an article was sometimes wrong. It's a small number, but it's a promise to the reader about how long they're signing up for, and getting it wrong makes the whole page look careless.
+
+**Guardrail:** read time is now an explicit item on the draft scan. It gets checked against the actual article every time, rather than trusted.
+
+If your site calculates read time automatically, check what it's counting. A word count that includes code, markup or hidden notes will overstate how long the article takes to read.
+
+### Details that were months, sometimes a year, out of date
+
+Some details in early drafts were outdated by months, and in some cases by about a year. AI tools can present old information with complete confidence, and nothing in the wording warns you.
+
+**Guardrail:** freshness is checked twice, at the research scan and again at the draft scan, and the research step itself has to confirm that information is recent. Hub Central articles also carry the date their sources were checked, so readers can judge freshness for themselves.
+
+### A tone that sounded like everyone else
+
+The early drafts read like generic AI copy. They were correct enough, but they could have been on any website. For a publication with one editor's name on every article, that's a real failure.
+
+**Guardrail:** the AI studied my previously written articles to learn Hub Central's tone and language. The draft scan then checks that the result sounds like Hub Central and not like someone else.
+
+None of these failures was dramatic. Each one was the kind of small error that, repeated every week, wears away a reader's trust. That's why each one became a permanent check rather than a one-off fix.
+
+<figure className="my-8">
+  <img
+    src="/images/building-practical-ai-workflow-human-in-the-loop-2026-guardrails.png"
+    alt="Grid pairing each failure with its guardrail: inaccurate read times with a read-time check at the draft scan, outdated details with freshness checks at both scans, and generic tone with training on past articles plus a tone check."
+    width="2400"
+    height="1600"
+    loading="lazy"
+    className="mx-auto block h-auto w-full rounded-xl border border-[var(--border)]"
+  />
+</figure>
+
+### Approval fatigue: why we don't check everything
+
+There's a trap on the other side too. If a person has to approve every small step, they start clicking "approve" without reading.
+
+Anthropic's study saw a version of this. Among new users, roughly **20%** of sessions used full auto-approve, rising to **over 40%** as users gained experience. Experienced users also interrupted more often, shifting from approving each action to watching and stepping in when needed. Its conclusion: "Effective oversight of agents requires more than putting a human in the approval chain," and requiring people to approve every action "will create friction without necessarily producing safety benefits."
+
+That's why our workflow has two checkpoints, not ten. Each one sits where a wrong call is expensive, and each one has a short list of things to look for. Fewer checks done properly beat many checks done on autopilot.
+
+### A South African note: POPIA and personal information
+
+Privacy is on both of my checklists for a reason. The Protection of Personal Information Act (POPIA) applies whenever a workflow handles personal information, whether a person or an AI tool does the processing.
+
+Two sections matter most for AI workflows:
+
+- **Section 71** says a person may not be subject to a decision with legal consequences, or one that affects them "to a substantial degree", that is "based solely on the basis of the automated processing of personal information intended to provide a profile of such person" ([POPIA, Government Gazette 37067](https://www.gov.za/sites/default/files/gcis_document/201409/3706726-11act4of2013popi.pdf)). It's narrower than it sounds. It covers solely automated decisions with a real effect on someone, not every use of AI.
+- **Section 19** requires "appropriate, reasonable technical and organisational measures" to secure personal information. That applies to whatever tools your data passes through.
+
+A member of the Information Regulator, Alison Tilley, said in April 2025 that POPIA "tried to anticipate this to some extent, by stipulating that if companies are taking automation-based decision-making, there has to be a human being in the loop. But that's only one element of it" ([ITWeb](https://www.itweb.co.za/article/information-regulator-readies-for-ai-era/KWEBb7yLkGNvmRjO), 14 April 2025). As of 1 December 2026, the Regulator's [guidance notes page](https://inforegulator.org.za/guidance-notes/) doesn't list a guidance note on AI or automated decision-making.
+
+A content workflow like ours is very different from one that screens job applicants or approves client credit. If your workflow makes decisions about people, put a human checkpoint before every decision and get proper advice. This is not legal advice.
+
+## Measuring the Results
+
+The headline is simple. The cycle that used to take **about three weeks** now takes **about one week**, and my part of it is verification: accuracy, brand alignment, privacy and freshness.
+
+I won't repeat the method here. [Week 5 covers how to measure an AI workflow honestly](/blog/how-to-measure-ai-workflow-time-savings-2026), including review and rework time. The point for this article is that the time saved came from moving the doing to AI. The deciding stayed with me.
+
+## A Reusable Human-in-the-Loop Workflow Template
+
+Use this on one process at a time.
+
+1. **Process and unit of work.** Name the process and what "one finished piece" means.
+2. **As-is map.** Write down every step as it happens today, and who does it.
+3. **Classify each step.** AI-suitable, rule-based, human-critical, or remove.
+4. **AI steps, with inputs and outputs.** For each AI step, write down what goes in and what should come out.
+5. **Checkpoint owners.** Put one named person at each human-critical step.
+6. **Checklists.** Write the specific checks for each checkpoint, such as accuracy, freshness, privacy, tone and read time.
+7. **Approve, revise, stop.** Define what each outcome means, and make sure the owner can actually use all three.
+8. **Irreversible-action gate.** Nothing that publishes, sends, pays or deletes goes ahead without a human.
+9. **Records.** Note each approval: what was approved, by whom and when.
+10. **Personal information check.** Note where personal information enters the workflow and how it's protected under POPIA.
+11. **Failure log and review date.** Record what breaks, the guardrail you add, and when you'll review the workflow next.
+12. **Measurement.** Time the full cycle before and after, review included.
+
+<figure className="my-8">
+  <img
+    src="/images/building-practical-ai-workflow-human-in-the-loop-2026-hitl-checklist.png"
+    alt="Twelve-point human-in-the-loop workflow checklist, from naming the process and unit of work to measuring the full cycle before and after."
+    width="2400"
+    height="1600"
+    loading="lazy"
+    className="mx-auto block h-auto w-full rounded-xl border border-[var(--border)]"
+  />
+</figure>
+
+<div className="my-10">
+  <div role="heading" aria-level="2" className="mb-6 text-2xl font-bold text-[var(--text-primary)]">Frequently Asked Questions</div>
+  <div className="divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface-1)] overflow-hidden">
+    <details className="group p-5 summary-marker-hide">
+      <summary className="flex cursor-pointer items-center justify-between font-bold text-[var(--text-primary)] outline-none list-none">
+        <span>What does human-in-the-loop actually mean for a small team?</span>
+        <span className="ml-4 shrink-0 transition-transform duration-200 group-open:rotate-180 text-[var(--brand)]">
+          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </span>
+      </summary>
+      <p className="mt-4 text-sm text-[var(--text-secondary)] leading-relaxed prose-p:my-0">It means AI does some of the work, and a named person reviews it at set points before anything important happens. That person has a list of what to check and the power to send the work back or stop it. In our Hub Central workflow there are two of those points: one after research and one after the draft.</p>
+    </details>
+    <details className="group p-5 summary-marker-hide">
+      <summary className="flex cursor-pointer items-center justify-between font-bold text-[var(--text-primary)] outline-none list-none">
+        <span>Do I have to approve every AI step?</span>
+        <span className="ml-4 shrink-0 transition-transform duration-200 group-open:rotate-180 text-[var(--brand)]">
+          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </span>
+      </summary>
+      <p className="mt-4 text-sm text-[var(--text-secondary)] leading-relaxed prose-p:my-0">No. Approving every small step tends to turn into clicking "approve" without reading. Put checkpoints where a mistake is expensive or hard to undo, give each one a short checklist, and let the low-risk steps run.</p>
+    </details>
+    <details className="group p-5 summary-marker-hide">
+      <summary className="flex cursor-pointer items-center justify-between font-bold text-[var(--text-primary)] outline-none list-none">
+        <span>Which steps should always wait for a human?</span>
+        <span className="ml-4 shrink-0 transition-transform duration-200 group-open:rotate-180 text-[var(--brand)]">
+          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </span>
+      </summary>
+      <p className="mt-4 text-sm text-[var(--text-secondary)] leading-relaxed prose-p:my-0">Anything that publishes, sends, pays or deletes, and any decision about a person. Those are the steps that are hard to take back, and the ones where someone needs to be accountable for the result.</p>
+    </details>
+    <details className="group p-5 summary-marker-hide">
+      <summary className="flex cursor-pointer items-center justify-between font-bold text-[var(--text-primary)] outline-none list-none">
+        <span>Does POPIA say I need a human in the loop?</span>
+        <span className="ml-4 shrink-0 transition-transform duration-200 group-open:rotate-180 text-[var(--brand)]">
+          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </span>
+      </summary>
+      <p className="mt-4 text-sm text-[var(--text-secondary)] leading-relaxed prose-p:my-0">Not for every AI use. Section 71 restricts decisions with legal or substantial effects on a person that are based solely on automated processing of their personal information to build a profile. Section 19 requires reasonable security for personal information wherever it's processed. If your workflow makes decisions about people, keep a human in the decision and get proper advice. This is not legal advice.</p>
+    </details>
+    <details className="group p-5 summary-marker-hide">
+      <summary className="flex cursor-pointer items-center justify-between font-bold text-[var(--text-primary)] outline-none list-none">
+        <span>How do I know the workflow is working?</span>
+        <span className="ml-4 shrink-0 transition-transform duration-200 group-open:rotate-180 text-[var(--brand)]">
+          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </span>
+      </summary>
+      <p className="mt-4 text-sm text-[var(--text-secondary)] leading-relaxed prose-p:my-0">Measure it. Time the full cycle before and after, including review and rework, and check whether quality held. Our Week 5 guide, How to Measure Whether an AI Workflow Is Actually Saving Time, walks through the method step by step.</p>
+    </details>
+  </div>
+</div>
+
+## What to Do Next
+
+1. Pick **one** recurring process and write down how it actually works today.
+2. Map it and classify every step, using our [workflow-mapping guide](/blog/mapping-your-existing-workflow-before-using-ai-2026).
+3. Move **one** AI-suitable step to AI, following the [AI integration checklist](/blog/ai-integration-checklist-for-small-teams-2026).
+4. Add a named checkpoint with a written list of checks before anything that publishes, sends, pays or deletes.
+5. Keep a failure log. Every time something breaks, add a guardrail.
+6. [Measure the result](/blog/how-to-measure-ai-workflow-time-savings-2026), then keep, change or stop.
+
+AI didn't make Hub Central's workflow good on its own. Separating the doing from the deciding did. If you want to know the warning signs before you start, read [when AI makes a workflow worse](/blog/when-ai-makes-a-workflow-worse-2026).
+
